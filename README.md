@@ -60,8 +60,8 @@ If another program is using the radio, the bot waits and connects when it is fre
 
 ## Posting with the bot's help
 
-Under the message box in the panel, pick a kind of line and press **Generate**. It fills the box; reroll it, edit it, then
-press **Send**. Generating never transmits anything.
+Press one of the buttons under the message box, such as **Conspiracy**. The bot writes a line into the box; press again
+for another, edit it, then press **Send**. Writing one never transmits anything.
 
 ## Settings
 

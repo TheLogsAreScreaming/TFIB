@@ -33,7 +33,7 @@ SLOTS = {
     "thing": """regret|gravity|Tuesday|ambition|soup|silence|momentum|bureaucracy|Bluetooth|hope|electricity|the moon|common sense
         |a good antenna|breakfast|destiny|mild panic|the horizon|furniture|time""".split("|"),
     "place": """the car park|a ditch|the roof|my cousin's garage|the bottom of a lake|an abandoned water park|aisle nine|the crawl space
-        |a hot air balloon|the server room|a moist basement|behind the bins|the airport chapel|Gary's shed|a lay-by|the loft""".split("|"),
+        |a hot air balloon|the server room|a moist basement|the bin store|the airport chapel|Gary's shed|a lay-by|the loft""".split("|"),
     "verb": """lick|weaponise|marry|unionise|monetise|gaslight|laminate|interrogate|adopt|microwave|outsource|baptise|sue|refinance
         |reverse-engineer|apologise to""".split("|"),
     "power": """expired mayonnaise|raw spite|two AA batteries and a lie|static electricity|unpaid invoices|a very tired hamster

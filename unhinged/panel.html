@@ -27,17 +27,18 @@ details[open]>summary{margin-bottom:12px}
 .msg{background:var(--ctl)}
 .msg.out{align-self:flex-end;border-color:var(--hot)}
 .meta{font-size:12px;color:var(--dim)}
-button,input,select{font:inherit;color:inherit;background:var(--ctl);border:1px solid var(--line);border-radius:6px;padding:7px 10px;min-height:38px}
+button,input,select,textarea{font:inherit;color:inherit;background:var(--ctl);border:1px solid var(--line);border-radius:6px;padding:7px 10px;min-height:38px}
 button{cursor:pointer}
 button:hover{border-color:var(--hot)}
 button.hot{background:var(--hot);border-color:var(--hot);color:var(--on-hot);font-weight:600}
 #kill{background:var(--stop);border-color:var(--stop);color:var(--on-stop)}
 :focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-input,select{width:100%;min-width:0}
+input,select,textarea{width:100%;min-width:0}
+textarea{display:block;resize:none}
 select{appearance:none;-webkit-appearance:none;padding-right:30px;text-overflow:ellipsis;background-image:linear-gradient(45deg,transparent 50%,var(--hot) 50%),linear-gradient(-45deg,transparent 50%,var(--hot) 50%);background-size:6px 6px;background-position:right 17px center,right 11px center;background-repeat:no-repeat}
 input[type=range]{padding:0;margin:0;min-height:28px;border:0;background:none;accent-color:var(--hot)}
 label{display:block;font-size:13px;color:var(--dim)}
-label>input,label>select{margin-top:3px;color:var(--ink);font-size:15px}
+label>input,label>select,label>textarea{margin-top:3px;color:var(--ink);font-size:15px}
 .row{display:flex;gap:8px;align-items:end;margin-bottom:10px}
 .row>label{flex:1;min-width:0}
 .btns{display:flex;flex-wrap:wrap;gap:8px}
@@ -52,6 +53,9 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0;font-varian
 dt{color:var(--dim)}dd{margin:0;text-align:right;overflow-wrap:anywhere}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;max-width:90vw}
 #toast:empty{display:none}
+#writes{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:var(--dim)}
+#writes button{min-height:30px;padding:3px 9px;color:var(--ink)}
+#writes .last{border-color:var(--hot);color:var(--head)}
 #sample{margin:10px 0 0}
 #sample:empty{display:none}
 #channels .row{flex-wrap:wrap}
@@ -101,7 +105,7 @@ header{padding:8px 16px}
 main{flex:1;min-height:0;grid-template-columns:minmax(0,1fr) clamp(340px,28vw,460px);grid-template-rows:minmax(0,1fr);gap:0;padding:0}
 main>div{overflow-y:auto;min-height:0;padding:12px 8px 0 16px}
 main>div+div{padding:12px 16px 0 8px}
-#talk{height:calc(100% - 52px);min-height:300px;display:flex;flex-direction:column;margin-bottom:12px}
+#talk{height:calc(100% - 52px);min-height:360px;display:flex;flex-direction:column;margin-bottom:12px}
 #feed{flex:1;height:auto;min-height:0}
 footer{padding:0 0 12px}
 }
@@ -134,13 +138,10 @@ footer{padding:0 0 12px}
       <form id="send" style="margin-top:12px">
         <div class="row">
           <label>To<select id="to"></select></label>
-          <label style="flex:3">Message (<span id="left">0</span>)<input id="text" autocomplete="off"></label>
+          <label style="flex:3">Message (<span id="left">0</span>)<textarea id="text" rows="2" autocomplete="off"></textarea></label>
           <button class="hot">Send</button>
         </div>
-        <div class="row" style="margin:0">
-          <label>Let the bot write one<select id="kind"><option value="surprise">Surprise me</option><option value="radio">Radio joke</option><option value="wisdom">Idiotic wisdom</option><option value="conspiracy">Conspiracy theory</option><option value="invention">Terrible invention</option><option value="motivation">Bad motivation</option><option value="lesson">Life lesson</option><option value="dark">Dark humor</option><option value="fact">Fake fact</option><option value="roast">Roast</option><option value="drama">Dramatic outburst</option></select></label>
-          <button type="button" id="write">Generate</button>
-        </div>
+        <div id="writes" role="group" aria-labelledby="writelabel"><span id="writelabel">Let the bot write one:</span></div>
       </form>
     </section>
     <details open><summary>Contacts</summary><div id="contacts"></div></details>
@@ -326,7 +327,7 @@ look(localStorage.theme, localStorage.fx || (calm.matches ? 'off' : 'on'));
 (function tear() {       // now and then the screen slips, but never while you are typing
   setTimeout(() => {
     const root = document.documentElement;
-    if (!document.hidden && !/INPUT|SELECT/.test(document.activeElement.tagName)) {
+    if (!document.hidden && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) {
       root.classList.add('tear');
       setTimeout(() => root.classList.remove('tear'), 450);
     }
@@ -336,7 +337,9 @@ look(localStorage.theme, localStorage.fx || (calm.matches ? 'off' : 'on'));
 let atEnd = true;       // keep the newest message in view when the window changes size
 $('feed').onscroll = () => { const f = $('feed'); atEnd = f.scrollHeight - f.scrollTop - f.clientHeight < 60; };
 new ResizeObserver(() => { if (atEnd) $('feed').scrollTop = $('feed').scrollHeight; }).observe($('feed'));
-$('text').oninput = $('to').onchange = left;
+$('text').oninput = () => { if ($('text').value.includes('\n')) $('text').value = $('text').value.replace(/\s*\n\s*/g, ' '); left(); };
+$('to').onchange = left;
+$('text').onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); $('send').requestSubmit(); } };
 $('live').onclick = () => { if (S && (S.live || confirm('Start transmitting on the air?'))) act('set', {key: 'live', value: !S.live}); };
 $('mute').onclick = () => S && act('set', {key: 'muted', value: !S.muted});
 $('kill').onclick = () => { if (!S) return; S.halted ? act('resume') : confirm('Stop all transmissions and shut the bot down?') && act('kill', {}, 'Shut down.'); };
@@ -351,12 +354,18 @@ $('send').onsubmit = async e => {
   if (r) { $('text').value = ''; left(); if (r === 'dry run') toast('Dry run: logged, not transmitted.'); }
 };
 let draft = '';
-$('write').onclick = async () => {        // fills the box, never sends
+async function write(kind, button) {       // fills the box, never sends
   const to = $('to').value, box = $('text');
   if (box.value && box.value !== draft && !confirm('Replace what you typed?')) return;
-  const r = await act('draft', {kind: $('kind').value, ...(to[0] === 'c' ? {channel: to.slice(1)} : {})});
-  if (r) { box.value = draft = r; left(); $('write').textContent = 'Another one'; }
-};
+  const r = await act('draft', {kind, ...(to[0] === 'c' ? {channel: to.slice(1)} : {})});
+  if (!r) return;
+  box.value = draft = r;
+  left();
+  for (const b of $('writes').querySelectorAll('button')) b.classList.toggle('last', b === button);
+}
+for (const [kind, name] of Object.entries({surprise: 'Surprise me', radio: 'Radio joke', wisdom: 'Wisdom', conspiracy: 'Conspiracy', invention: 'Invention',
+  motivation: 'Motivation', lesson: 'Life lesson', dark: 'Dark humor', fact: 'Fake fact', roast: 'Roast', drama: 'Drama'}))
+  $('writes').append(el('button', {type: 'button', textContent: name, onclick() { write(kind, this); }}));
 $('addch').onsubmit = async e => { e.preventDefault(); if (await act('add_channel', {name: $('chname').value, secret: $('chkey').value.trim()}, 'Channel added')) e.target.reset(); };
 for (const f of document.querySelectorAll('[data-act]')) f.onsubmit = e => {
   e.preventDefault();
