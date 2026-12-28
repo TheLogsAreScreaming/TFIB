@@ -50,9 +50,11 @@ To update, run `install.sh` again. `sudo ./install.sh --uninstall` removes the p
 ./install-mac.sh               # add --ai for the optional AI package
 ```
 
-This puts **UNHINGED** in your personal Applications folder (`~/Applications`). Opening it starts the bot in the background and shows the
-panel; **Quit bot** in the panel stops it and frees the radio. It does not start by itself at login, and it only works
-while the Mac is awake. Config and log are in `~/.local/share/unhinged`. `./install-mac.sh --uninstall` removes it.
+This puts **UNHINGED** in your personal Applications folder (`~/Applications`): a normal Mac app with its own window and
+Dock icon. Opening it starts the bot. Closing the window leaves the bot running; quitting the app stops it and frees the
+radio. It does not start by itself at login, and it only works while the Mac is awake. Config and log are in
+`~/.local/share/unhinged`. `./install-mac.sh --uninstall` removes the app. Building it needs Apple's command line tools
+(`xcode-select --install`).
 
 If another program is using the radio, the bot waits and connects when it is free.
 

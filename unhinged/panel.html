@@ -5,27 +5,34 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>UNHINGED.EXE</title>
 <style>
-:root{--bg:#f4f1ea;--card:#fffdf8;--ink:#23201b;--dim:#6b6459;--line:#dcd5c8;--hot:#c2410c;--on-hot:#fff;--ok:#2f6f3e;--mine:#fbe6d6}
-@media (prefers-color-scheme:dark){:root{--bg:#1a1815;--card:#24211d;--ink:#ece6da;--dim:#a39b8c;--line:#3b362f;--hot:#f0763a;--on-hot:#1a1815;--ok:#7cc48b;--mine:#40291c}}
+/* Each theme: page, controls, main accent + text on it, danger + text on it, outline, second glitch color, headings, text, quiet text, lines */
+:root{color-scheme:dark;--bg:#080808;--ctl:#191919;--hot:#c6ff00;--on-hot:#080808;--stop:#ff005c;--on-stop:#080808;--edge:#a600ff;--alt:#ff005c;--head:#c6ff00;--ink:#f0f0f0;--dim:#a8a8a8;--line:#383838}
+[data-theme=mayhem]{--bg:#050505;--ctl:#262626;--hot:#ffea00;--on-hot:#050505;--stop:#ff0033;--on-stop:#050505;--edge:#ff0033;--alt:#ff0033;--head:#ffea00;--ink:#fff;--dim:#b8b8b8;--line:#343434}
+[data-theme=acid]{--bg:#10001f;--ctl:#260046;--hot:#39ff14;--on-hot:#10001f;--stop:#ff00ff;--on-stop:#10001f;--edge:#ff00ff;--alt:#00ffef;--head:#f5ff00;--ink:#f4eaff;--dim:#c3a9dc;--line:#4d1f78}
+[data-theme=criminal]{--bg:#080808;--ctl:#252525;--hot:#7500ff;--on-hot:#fff;--stop:#ff0040;--on-stop:#080808;--edge:#7500ff;--alt:#ff0040;--head:#d8d8d8;--ink:#d8d8d8;--dim:#a6a6a6;--line:#3a3a3a}
+[data-theme=radioactive]{--bg:#000;--ctl:#182010;--hot:#bfff00;--on-hot:#000;--stop:#e8e8e8;--on-stop:#000;--edge:#39ff14;--alt:#39ff14;--head:#bfff00;--ink:#e8e8e8;--dim:#a3ad99;--line:#36452a}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,sans-serif}
-header{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);background:var(--card)}
-h1{font:700 18px/1.2 ui-monospace,Menlo,Consolas,monospace;margin:0}
-h2{font-size:15px;margin:0 0 10px}
+header{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);background:var(--bg)}
+h1{font:700 18px/1.2 ui-monospace,Menlo,Consolas,monospace;margin:0;color:var(--head)}
+h2,summary{font:700 15px/1.3 ui-monospace,Menlo,Consolas,monospace;text-transform:uppercase;letter-spacing:.06em;color:var(--head)}
+h2{margin:0 0 10px}
 #link{color:var(--dim);flex:1 1 180px}
 main{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:16px;padding:16px;max-width:1280px;margin:auto}
-section,details{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:16px}
-details>summary{cursor:pointer;font-weight:600}
+section,details{background:var(--bg);border:1px solid var(--edge);box-shadow:0 0 10px color-mix(in srgb,var(--edge) 30%,transparent);border-radius:8px;padding:14px;margin-bottom:16px}
+details>summary{cursor:pointer}
 details[open]>summary{margin-bottom:12px}
 #feed{height:min(62vh,640px);overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding-right:4px}
 .msg{padding:7px 10px;border:1px solid var(--line);border-radius:8px;max-width:88%;overflow-wrap:anywhere}
-.msg.out{align-self:flex-end;background:var(--mine)}
+.msg{background:var(--ctl)}
+.msg.out{align-self:flex-end;border-color:var(--hot)}
 .meta{font-size:12px;color:var(--dim)}
-button,input,select{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:7px 10px;min-height:38px}
+button,input,select{font:inherit;color:inherit;background:var(--ctl);border:1px solid var(--line);border-radius:6px;padding:7px 10px;min-height:38px}
 button{cursor:pointer}
-button:hover{border-color:var(--dim)}
+button:hover{border-color:var(--hot)}
 button.hot{background:var(--hot);border-color:var(--hot);color:var(--on-hot);font-weight:600}
-:focus-visible{outline:2px solid var(--hot);outline-offset:2px}
+#kill{background:var(--stop);border-color:var(--stop);color:var(--on-stop)}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 input,select{width:100%;min-width:0}
 input[type=range]{padding:0;border:0;background:none;accent-color:var(--hot)}
 label{display:block;font-size:13px;color:var(--dim)}
@@ -41,6 +48,33 @@ dt{color:var(--dim)}dd{margin:0;text-align:right;overflow-wrap:anywhere}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;max-width:90vw}
 #toast:empty{display:none}
 #sample{min-height:44px;margin:10px 0 0}
+#hero{display:flex;flex-wrap:wrap;gap:16px 40px;align-items:center;justify-content:space-between;max-width:1248px;margin:16px auto 0;padding:0 16px}
+#big{position:relative;display:inline-block;font:900 clamp(34px,6vw,72px)/1 Impact,"Arial Black",sans-serif;text-transform:uppercase;color:var(--head);transform:skewX(-6deg);margin:0}
+#big::before,#big::after{content:attr(data-text);position:absolute;inset:0;pointer-events:none;opacity:.85}
+#big::before{color:var(--alt);transform:translate(-3px,1px);clip-path:inset(12% 0 62% 0)}
+#big::after{color:var(--edge);transform:translate(3px,-1px);clip-path:inset(64% 0 14% 0)}
+#tag{margin:8px 0 0;color:var(--dim);letter-spacing:.12em;text-transform:uppercase;font-size:13px}
+#vitals{display:flex;flex-wrap:wrap;gap:12px 28px}
+#vitals div{font-size:12px;color:var(--dim);text-transform:uppercase;letter-spacing:.06em}
+#vitals b{display:block;font:700 24px/1.2 ui-monospace,Menlo,Consolas,monospace;color:var(--ink)}
+#dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:8px;background:var(--dim)}
+.live #dot{background:var(--hot);box-shadow:0 0 12px var(--hot)}
+.bad #dot{background:var(--stop)}
+#looks{display:flex;flex-wrap:wrap;gap:8px;max-width:1248px;margin:14px auto 0;padding:0 16px}
+#looks button{display:flex;align-items:center;gap:8px;font-size:13px}
+#looks button[aria-pressed=true]{border-color:var(--hot);box-shadow:inset 0 0 0 1px var(--hot)}
+#looks i{width:12px;height:20px;border:1px solid #666}
+#looks i+i{margin-left:-8px}
+#fx{margin-left:auto}
+footer{text-align:center;color:var(--dim);font-size:12px;letter-spacing:.12em;text-transform:uppercase;padding:4px 16px 24px}
+.fx #big::before{animation:slice 5s steps(1) infinite}
+.fx #big::after{animation:slice 7s steps(1) infinite reverse}
+.fx h2{text-shadow:-1px 0 var(--alt),1px 0 var(--edge)}
+.fx.live #dot{animation:pulse 1.6s ease-in-out infinite}
+.fx.tear #hero,.fx.tear main{animation:tear .4s steps(1)}
+@keyframes slice{0%,100%{clip-path:inset(12% 0 62% 0);transform:translate(-3px,1px)}40%{clip-path:inset(50% 0 30% 0);transform:translate(5px,0)}44%{clip-path:inset(78% 0 6% 0);transform:translate(-7px,0)}48%{clip-path:inset(24% 0 58% 0);transform:translate(3px,1px)}}
+@keyframes pulse{50%{transform:scale(.65);opacity:.6}}
+@keyframes tear{0%{transform:translateX(-6px) skewX(1.5deg)}35%{transform:translateX(5px) skewX(-1deg)}70%{transform:translateX(-2px)}100%{transform:none}}
 @media (max-width:860px){main{grid-template-columns:minmax(0,1fr);padding:10px}#feed{height:50vh}#send .row{flex-wrap:wrap}#send .row>label:first-child{flex:1 0 100%}header button{padding:7px 8px;font-size:14px}}
 </style>
 </head>
@@ -54,6 +88,15 @@ dt{color:var(--dim)}dd{margin:0;text-align:right;overflow-wrap:anywhere}
     <button id="kill" class="hot">Emergency stop</button>
   </div>
 </header>
+<div id="hero">
+  <div><p id="big"></p><p id="tag">Sanity not included.</p></div>
+  <div id="vitals">
+    <div>System status<b><span id="dot"></span><span id="mood">...</span></b></div>
+    <div>Chaos level<b id="chaos">...</b></div>
+    <div>Sanity remaining<b>0%</b></div>
+  </div>
+</div>
+<div id="looks" role="group" aria-label="Color theme"></div>
 <main>
   <div>
     <section>
@@ -82,7 +125,7 @@ dt{color:var(--dim)}dd{margin:0;text-align:right;overflow-wrap:anywhere}
     </section>
     <section><h2>Channels</h2><div id="channels" class="list"></div>
       <form id="addch" style="margin-top:12px">
-        <div class="row"><label>Add to radio<input id="chname" placeholder="#unhinged-test"></label><button>Add</button></div>
+        <div class="row"><label>Add another channel<input id="chname" required placeholder="Type a name, like #my-channel"></label><button>Add</button></div>
         <label>Key, for private channels only<input id="chkey" autocomplete="off" placeholder="32 hex digits"></label>
       </form>
     </section>
@@ -104,6 +147,7 @@ dt{color:var(--dim)}dd{margin:0;text-align:right;overflow-wrap:anywhere}
     </details>
   </div>
 </main>
+<footer>Engineered without adult supervision</footer>
 <div id="toast" role="alert"></div>
 <script>
 const $ = id => document.getElementById(id);
@@ -157,9 +201,15 @@ function draw() {
   $('link').textContent = S.halted ? 'Emergency stop is active. Nothing is transmitted.'
     : !S.connected ? 'Radio not connected' + (S.error ? ': ' + S.error : '')
     : `${n.name} is ${S.muted ? 'muted' : S.live ? 'live on air' : 'in dry run, not transmitting'}`;
-  $('live').textContent = S.live ? 'Switch to dry run' : 'Go live';
+  $('live').textContent = S.live ? 'Switch to dry run' : '☣ Go live';
   $('mute').textContent = S.muted ? 'Unmute' : 'Mute';
   $('kill').textContent = S.halted ? 'Resume' : 'Emergency stop';
+  const root = document.documentElement.classList, on = S.connected && S.live && !S.muted && !S.halted;
+  root.toggle('live', on);
+  root.toggle('bad', S.halted || !S.connected);
+  $('mood').textContent = S.halted ? 'Contained' : !S.connected ? 'No signal' : S.muted ? 'Gagged' : S.live ? 'Unhinged' : 'Sedated';
+  $('chaos').textContent = on ? '99.9%' : '0.1%';
+  $('tag').textContent = on ? 'Warning: containment failure' : 'Sanity not included.';
   fill($('personality'), S.personalities, S.personality);
   if (idle($('profanity'))) $('profanity').value = S.profanity;
 
@@ -190,10 +240,11 @@ function draw() {
       el('label', {}, `Reply chance ${Math.round(c.probability * 100)}%`, Object.assign(el('input', {type: 'range', min: 0, max: 100, value: Math.round(c.probability * 100), disabled: !c.enabled}),
         {onchange() { this.blur(); act('channel', {name, changes: {probability: this.value / 100}}); }})),
       el('button', {textContent: c.enabled ? 'Turn off' : 'Turn on', onclick() { this.blur(); act('channel', {name, changes: {enabled: !c.enabled}}); }}),
-      c.on_radio ? el('button', {textContent: 'Remove', ariaLabel: `Remove ${name} from the radio`, onclick() { this.blur(); if (confirm(`Remove ${name} from the radio?`)) act('remove_channel', {name}); }}) : ''))));
+      c.on_radio ? el('button', {textContent: 'Remove', ariaLabel: `Remove ${name} from the radio`, onclick() { this.blur(); if (confirm(`Remove ${name} from the radio?`)) act('remove_channel', {name}); }})
+        : name.startsWith('#') ? el('button', {className: 'hot', textContent: 'Add to radio', ariaLabel: `Add ${name} to the radio`, onclick() { this.blur(); act('add_channel', {name, secret: ''}, `${name} added to the radio`); }}) : ''))));
 
   const rows = [['Airtime this hour', `${a.used.toFixed(1)} of ${a.budget.toFixed(0)} s`], ['Sent this hour', a.sent],
-    ['Channel traffic', a.busy + '%'], ['Heard', S.counts.heard || 0], ['Duplicates dropped', S.counts.duplicates || 0],
+    ['Channel traffic', a.busy + '%'], ['Heard since start', S.counts.heard || 0], ['Duplicates dropped', S.counts.duplicates || 0],
     ['Replies waiting', S.pending], ['Possible lines', S.lines.toLocaleString()], ['AI replies', S.ai ? 'on' : 'off'],
     ['Reconnects', S.reconnects], ['Up', (S.uptime / 3600).toFixed(1) + ' h'], ['Board', S.device.model || '-'], ['Firmware', S.device.ver || '-'],
     ['Noise floor', S.stats.noise_floor !== undefined ? S.stats.noise_floor + ' dBm' : '-'], ['Last signal', S.stats.last_rssi !== undefined ? `${S.stats.last_rssi} dBm, SNR ${S.stats.last_snr}` : '-']];
@@ -219,11 +270,41 @@ async function refresh() {
   try { S = await call('/api/state'); draw(); }
   catch (e) { $('link').textContent = e instanceof TypeError ? 'The bot is not running.' : e.message; }
 }
+const THEMES = {psychotic: ['Psychotic', '#080808', '#c6ff00', '#ff005c', '#a600ff'], mayhem: ['Absolute mayhem', '#050505', '#ff0033', '#ffea00', '#ffffff'],
+  acid: ['Acid trip', '#10001f', '#ff00ff', '#39ff14', '#00ffef'], criminal: ['Criminally insane', '#080808', '#7500ff', '#ff0040', '#d8d8d8'],
+  radioactive: ['Radioactive', '#000000', '#182010', '#bfff00', '#39ff14']};
+const calm = matchMedia('(prefers-reduced-motion:reduce)');
+function look(theme, fx) {
+  if (!THEMES[theme]) theme = 'psychotic';
+  localStorage.theme = theme;
+  localStorage.fx = fx;
+  const root = document.documentElement;
+  root.dataset.theme = theme;
+  root.classList.toggle('fx', fx === 'on');
+  $('big').textContent = $('big').dataset.text = THEMES[theme][0];
+  $('looks').replaceChildren(...Object.entries(THEMES).map(([key, [name, ...colors]]) => {
+    const b = el('button', {onclick() { look(key, fx); $('looks').querySelector('[aria-pressed=true]').focus(); }},
+      ...colors.map(c => el('i', {style: 'background:' + c})), name);
+    b.setAttribute('aria-pressed', key === theme);
+    return b;
+  }), el('button', {id: 'fx', textContent: fx === 'on' ? 'Glitches on' : 'Glitches off', onclick() { look(theme, fx === 'on' ? 'off' : 'on'); $('fx').focus(); }}));
+}
+look(localStorage.theme, localStorage.fx || (calm.matches ? 'off' : 'on'));
+(function tear() {       // now and then the screen slips, but never while you are typing
+  setTimeout(() => {
+    const root = document.documentElement;
+    if (!document.hidden && !/INPUT|SELECT/.test(document.activeElement.tagName)) {
+      root.classList.add('tear');
+      setTimeout(() => root.classList.remove('tear'), 450);
+    }
+    tear();
+  }, 20000 + Math.random() * 30000);
+})();
 $('text').oninput = $('to').onchange = left;
 $('live').onclick = () => { if (S && (S.live || confirm('Start transmitting on the air?'))) act('set', {key: 'live', value: !S.live}); };
 $('mute').onclick = () => S && act('set', {key: 'muted', value: !S.muted});
 $('kill').onclick = () => { if (!S) return; S.halted ? act('resume') : confirm('Stop all transmissions and shut the bot down?') && act('kill', {}, 'Shut down.'); };
-$('quit').onclick = () => confirm('Quit the bot? This frees the radio for other programs.') && act('quit', {}, 'The bot has quit.');
+$('quit').onclick = () => confirm('Quit the bot? This frees the radio for other programs.') && act('quit', {}, 'The bot has quit.').then(() => window.webkit?.messageHandlers?.app?.postMessage('quit'));
 $('personality').onchange = e => { e.target.blur(); act('set', {key: 'personality', value: e.target.value}); };
 $('profanity').onchange = e => { e.target.blur(); act('set', {key: 'profanity', value: +e.target.value}); };
 $('try').onsubmit = async e => { e.preventDefault(); const r = await act('sample', {text: $('trytext').value}); if (r) $('sample').textContent = r; };

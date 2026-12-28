@@ -171,7 +171,7 @@ def panel_url(cfg, store) -> str:
     return f"http://{cfg.panel.host}:{cfg.panel.port}/#token={panel_token(store)}"
 
 
-def open_app(cfg, store, home: Path, path: Path) -> int:
+def open_app(cfg, store, home: Path, path: Path, browser: bool) -> int:
     """Start the bot in the background if needed, then show its panel."""
     if not cfg.panel.enabled:
         print("the panel is switched off in the config", file=sys.stderr)
@@ -187,7 +187,10 @@ def open_app(cfg, store, home: Path, path: Path) -> int:
         else:
             print(f"the bot did not start, see {home / 'unhinged.log'}", file=sys.stderr)
             return 1
-    webbrowser.open(panel_url(cfg, store))
+    if browser:
+        webbrowser.open(panel_url(cfg, store))
+    else:
+        print(panel_url(cfg, store))
     return 0
 
 
@@ -237,7 +240,8 @@ def main(argv=None) -> int:
     p.add_argument("--port", type=int, default=8737)
     sub.add_parser("ports", help="list USB radios")
     sub.add_parser("doctor", help="check the radio without transmitting (stop the bot first)")
-    sub.add_parser("open", help="start the bot in the background and open its panel")
+    p = sub.add_parser("open", help="start the bot in the background and open its panel")
+    p.add_argument("--print", action="store_true", help="print the panel link instead of opening a browser")
     sub.add_parser("stop", help="quit the bot running in the background")
     sub.add_parser("panel-url", help="print the private link to the control panel")
     sub.add_parser("resume", help="clear an emergency shutdown")
@@ -299,7 +303,7 @@ def main(argv=None) -> int:
         if args.command == "panel-url":
             print(panel_url(cfg, store))
         elif args.command == "open":
-            return open_app(cfg, store, home, path)
+            return open_app(cfg, store, home, path, browser=not args.print)
         elif args.command == "stop":
             stopped = ask_panel(cfg, store, "quit")
             print("stopped" if stopped else "the bot is not running")

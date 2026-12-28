@@ -9,6 +9,7 @@ HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 BIN="$HOME_DIR/venv/bin/unhinged" EXTRA=""
 
 [[ $(uname) == Darwin ]] || { echo "This is the Mac installer. On Linux use install.sh."; exit 1; }
+pkill -f "^$APP/Contents/MacOS/unhinged" || true
 [[ -x $BIN ]] && "$BIN" -c "$HOME_DIR/config.toml" stop
 
 case "${1:-}" in
@@ -24,7 +25,9 @@ esac
 python3 -c 'import sys; sys.exit(sys.version_info < (3, 11))' 2>/dev/null \
   || { echo "Python 3.11 or newer is required: https://www.python.org/downloads/"; exit 1; }
 
-mkdir -p "$HOME_DIR" "$APP/Contents/MacOS"
+xcrun --find swiftc >/dev/null 2>&1 || { echo "Apple's command line tools are required: xcode-select --install"; exit 1; }
+
+mkdir -p "$HOME_DIR" "$APP/Contents/MacOS" "$APP/Contents/Resources"
 [[ -x $HOME_DIR/venv/bin/python ]] || python3 -m venv "$HOME_DIR/venv"
 "$HOME_DIR/venv/bin/pip" install --quiet --disable-pip-version-check --upgrade "$HERE$EXTRA"
 [[ -f $HOME_DIR/config.toml ]] || "$BIN" -c "$HOME_DIR/config.toml" init
@@ -38,16 +41,21 @@ cat > "$APP/Contents/Info.plist" <<'P'
 <key>CFBundleExecutable</key><string>unhinged</string>
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>CFBundleShortVersionString</key><string>1.0.0</string>
-<key>LSUIElement</key><true/>
-<key>LSArchitecturePriority</key><array><string>arm64</string><string>x86_64</string></array>
+<key>CFBundleIconFile</key><string>icon</string>
+<key>NSHighResolutionCapable</key><true/>
+<key>NSAppTransportSecurity</key><dict><key>NSAllowsLocalNetworking</key><true/></dict>
 </dict></plist>
 P
-cat > "$APP/Contents/MacOS/unhinged" <<'W'
-#!/bin/bash
-DIR="$HOME/.local/share/unhinged"
-if ! ERR=$("$DIR/venv/bin/unhinged" -c "$DIR/config.toml" open 2>&1); then
-  osascript -e 'on run argv' -e 'display alert "UNHINGED could not start" message (item 1 of argv)' -e 'end run' "$ERR"
-fi
-W
-chmod 755 "$APP/Contents/MacOS/unhinged"
+BUILD=$(mktemp -d)
+trap 'rm -rf "$BUILD"' EXIT
+swiftc -O "$HERE/mac/UNHINGED.swift" -o "$APP/Contents/MacOS/unhinged"
+"$APP/Contents/MacOS/unhinged" --icon "$BUILD/icon.png"
+mkdir "$BUILD/icon.iconset"
+for size in 16 32 128 256 512; do
+  sips -z $size $size "$BUILD/icon.png" --out "$BUILD/icon.iconset/icon_${size}x${size}.png" >/dev/null
+  sips -z $((size * 2)) $((size * 2)) "$BUILD/icon.png" --out "$BUILD/icon.iconset/icon_${size}x${size}@2x.png" >/dev/null
+done
+iconutil -c icns "$BUILD/icon.iconset" -o "$APP/Contents/Resources/icon.icns"
+codesign --force --sign - "$APP" 2>/dev/null
+touch "$APP"
 echo "Installed: $APP"
