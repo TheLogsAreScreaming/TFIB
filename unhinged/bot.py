@@ -499,7 +499,8 @@ class Bot:
                           "profanity": on.profanity if on else None}
         info = {k: r.info.get(k) for k in ("name", "public_key", "radio_freq", "radio_bw", "radio_sf", "radio_cr",
                                            "tx_power", "max_tx_power", "adv_lat", "adv_lon")}
-        contacts = [{"name": c["adv_name"], "key": k, "type": c["type"], "last": c["last_advert"],
+        # "last" uses our own clock (lastmod): other nodes' clocks are often wrong
+        contacts = [{"name": c["adv_name"], "key": k, "type": c["type"], "last": c["lastmod"],
                      "hops": c["out_path_len"]} for k, c in r.contacts.items()]
         return {
             "connected": r.connected, "error": r.error, "reconnects": max(r.reconnects, 0),

@@ -42,6 +42,10 @@ label>input,label>select{margin-top:3px;color:var(--ink);font-size:15px}
 .btns{display:flex;flex-wrap:wrap;gap:8px}
 .list>div{border-top:1px solid var(--line);padding:10px 0}
 .list>div:first-child{border-top:0;padding-top:0}
+#contacts{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:12px}
+#contacts>div{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:8px;padding:10px;min-width:0}
+#contacts .btns{margin-top:auto;padding-top:8px}
+.key{font:11px/1.4 ui-monospace,Menlo,Consolas,monospace;color:var(--dim);overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
 .name{font-weight:600;overflow-wrap:anywhere}
 dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0;font-variant-numeric:tabular-nums}
 dt{color:var(--dim)}dd{margin:0;text-align:right;overflow-wrap:anywhere}
@@ -110,6 +114,7 @@ footer{text-align:center;color:var(--dim);font-size:12px;letter-spacing:.12em;te
         </div>
       </form>
     </section>
+    <details open><summary>Contacts</summary><div id="contacts"></div></details>
   </div>
   <div>
     <section>
@@ -131,7 +136,6 @@ footer{text-align:center;color:var(--dim);font-size:12px;letter-spacing:.12em;te
     </section>
     <section><h2>Airtime and status</h2><dl id="status"></dl>
       <button id="quit" style="margin-top:12px">Quit bot</button></section>
-    <details><summary>Contacts</summary><div id="contacts" class="list"></div></details>
     <details id="node"><summary>Radio settings</summary>
       <form data-act="node_name" class="row"><label>Node name<input name="name"></label><button>Save</button></form>
       <form data-act="tx_power" class="row"><label>TX power (dBm)<input name="dbm" type="number"></label><button>Save</button></form>
@@ -253,9 +257,9 @@ function draw() {
   const kinds = {1: 'Person', 2: 'Repeater', 3: 'Room', 4: 'Sensor'};
   if (idle($('contacts'))) $('contacts').replaceChildren(...(S.contacts.length ? S.contacts.map(c => el('div', {},
     el('div', {className: 'name', textContent: c.name}),
-    el('div', {className: 'meta', textContent: `${kinds[c.type] || 'Node'}, ${c.hops < 0 ? 'flood' : c.hops + ' hops'}, ${ago(c.last)}`}),
-    el('div', {className: 'meta', textContent: c.key}),
-    el('div', {className: 'btns', style: 'margin-top:8px'},
+    el('div', {className: 'meta', textContent: `${kinds[c.type] || 'Node'}, ${c.hops < 0 ? 'flood' : c.hops + ' hops'}, heard ${ago(c.last)}`}),
+    el('div', {className: 'key', textContent: c.key}),
+    el('div', {className: 'btns'},
       el('button', {textContent: 'Reset path', onclick() { this.blur(); act('reset_path', {contact: c.key}, 'Path reset'); }}),
       el('button', {textContent: 'Remove', onclick() { this.blur(); if (confirm(`Remove ${c.name}?`)) act('remove_contact', {contact: c.key}); }})))) : ['No contacts yet.']));
 
