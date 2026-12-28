@@ -34,7 +34,7 @@ button.hot{background:var(--hot);border-color:var(--hot);color:var(--on-hot);fon
 #kill{background:var(--stop);border-color:var(--stop);color:var(--on-stop)}
 :focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 input,select{width:100%;min-width:0}
-input[type=range]{padding:0;border:0;background:none;accent-color:var(--hot)}
+input[type=range]{padding:0;margin:0;min-height:28px;border:0;background:none;accent-color:var(--hot)}
 label{display:block;font-size:13px;color:var(--dim)}
 label>input,label>select{margin-top:3px;color:var(--ink);font-size:15px}
 .row{display:flex;gap:8px;align-items:end;margin-bottom:10px}
@@ -51,7 +51,10 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0;font-varian
 dt{color:var(--dim)}dd{margin:0;text-align:right;overflow-wrap:anywhere}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;max-width:90vw}
 #toast:empty{display:none}
-#sample{min-height:44px;margin:10px 0 0}
+#sample{margin:10px 0 0}
+#sample:empty{display:none}
+#channels .row{flex-wrap:wrap}
+#channels .row>label{flex:1 0 100%}
 #hero{display:flex;flex-wrap:wrap;gap:16px 40px;align-items:center;justify-content:space-between;max-width:1248px;margin:16px auto 0;padding:0 16px}
 #big{position:relative;display:inline-block;font:900 clamp(34px,6vw,72px)/1 Impact,"Arial Black",sans-serif;text-transform:uppercase;color:var(--head);transform:skewX(-6deg);margin:0}
 #big::before,#big::after{content:attr(data-text);position:absolute;inset:0;pointer-events:none;opacity:.85}
@@ -80,6 +83,27 @@ footer{text-align:center;color:var(--dim);font-size:12px;letter-spacing:.12em;te
 @keyframes pulse{50%{transform:scale(.65);opacity:.6}}
 @keyframes tear{0%{transform:translateX(-6px) skewX(1.5deg)}35%{transform:translateX(5px) skewX(-1deg)}70%{transform:translateX(-2px)}100%{transform:none}}
 @media (max-width:860px){main{grid-template-columns:minmax(0,1fr);padding:10px}#feed{height:50vh}#send .row{flex-wrap:wrap}#send .row>label:first-child{flex:1 0 100%}header button{padding:7px 8px;font-size:14px}}
+/* Roomy enough: the page itself never scrolls, the message box is always in view, and each column scrolls alone */
+@media (min-width:861px) and (min-height:600px){
+body{height:100vh;display:flex;flex-direction:column;overflow:hidden}
+header{padding:8px 16px}
+#hero,#looks,main{width:100%;max-width:none;margin:0}
+#hero{padding:12px 16px 0;flex-wrap:nowrap}
+#big{font-size:clamp(30px,4vw,54px)}
+#tag{margin-top:4px;font-size:12px}
+#vitals{flex-wrap:nowrap}
+#vitals b{font-size:20px}
+#looks{padding:10px 16px 0}
+#looks{gap:6px}
+#looks button{min-height:32px;padding:4px 8px;gap:6px}
+#looks i{height:16px;width:9px}
+main{flex:1;min-height:0;grid-template-columns:minmax(0,1fr) clamp(340px,28vw,460px);grid-template-rows:minmax(0,1fr);gap:0;padding:0}
+main>div{overflow-y:auto;min-height:0;padding:12px 8px 0 16px}
+main>div+div{padding:12px 16px 0 8px}
+#talk{height:calc(100% - 52px);min-height:300px;display:flex;flex-direction:column;margin-bottom:12px}
+#feed{flex:1;height:auto;min-height:0}
+footer{padding:0 0 12px}
+}
 </style>
 </head>
 <body>
@@ -103,7 +127,7 @@ footer{text-align:center;color:var(--dim);font-size:12px;letter-spacing:.12em;te
 <div id="looks" role="group" aria-label="Color theme"></div>
 <main>
   <div>
-    <section>
+    <section id="talk">
       <h2>Messages</h2>
       <div id="feed" tabindex="0" aria-label="Messages"></div>
       <form id="send" style="margin-top:12px">
@@ -153,9 +177,9 @@ footer{text-align:center;color:var(--dim);font-size:12px;letter-spacing:.12em;te
         <button data-do="battery">Battery</button><button data-do="reboot">Reboot radio</button>
       </div>
     </details>
+    <footer>Engineered without adult supervision</footer>
   </div>
 </main>
-<footer>Engineered without adult supervision</footer>
 <div id="toast" role="alert"></div>
 <script>
 const $ = id => document.getElementById(id);
@@ -308,6 +332,9 @@ look(localStorage.theme, localStorage.fx || (calm.matches ? 'off' : 'on'));
     tear();
   }, 20000 + Math.random() * 30000);
 })();
+let atEnd = true;       // keep the newest message in view when the window changes size
+$('feed').onscroll = () => { const f = $('feed'); atEnd = f.scrollHeight - f.scrollTop - f.clientHeight < 60; };
+new ResizeObserver(() => { if (atEnd) $('feed').scrollTop = $('feed').scrollHeight; }).observe($('feed'));
 $('text').oninput = $('to').onchange = left;
 $('live').onclick = () => { if (S && (S.live || confirm('Start transmitting on the air?'))) act('set', {key: 'live', value: !S.live}); };
 $('mute').onclick = () => S && act('set', {key: 'muted', value: !S.muted});
