@@ -1,0 +1,66 @@
+# UNHINGED.EXE configuration.
+# Anything changed from the panel or by an admin DM is saved separately and
+# wins over this file. `unhinged reset-overrides` goes back to this file.
+
+[radio]
+transport = "serial"        # "serial" (USB) or "tcp" (WiFi companion)
+port = "auto"               # or "/dev/serial/by-id/usb-..." (best on a Pi with several USB devices)
+baud = 115200
+host = ""                   # tcp only
+tcp_port = 5000
+
+[bot]
+live = false                # false = dry run: decides and logs replies, transmits NOTHING
+personality = "random"      # menace, village_idiot, philosopher, drunk_engineer, technician,
+                            # corporate, einstein, goblin, chaos, random
+profanity = 1               # 0 clean, 1 mild, 2 spicy, 3 unhinged
+max_bytes = 144             # lowered automatically if your node name is long (see README)
+probability = 0.05          # default chance of replying to an ordinary channel message
+delay_min = 4.0             # seconds; each reply waits a random time in this range
+delay_max = 20.0
+reply_to_dms = true
+always_answer_mentions = true   # name the bot and it always bites (cooldowns still apply)
+triggers = ["unhinged"]         # words that count as a mention, besides the node's name
+admins = []                 # full 64-character public keys allowed to use admin DMs
+
+[limits]
+max_airtime_percent = 1.0   # rolling hour, own transmissions. 1.0 = 36 s per hour
+max_per_minute = 4
+min_gap = 8.0               # seconds between any two transmissions
+user_cooldown = 60.0        # seconds before the same person can trigger another reply
+busy_percent = 25.0         # stay quiet when the radio hears more traffic than this (0 = off)
+
+[guard]
+# Senders whose names match these (case-insensitive regex) are treated as bots and ignored.
+ignore_names = ['\bbot\b', 'bot$', '\.exe$', '^bbs\b', 'repeater', 'gateway']
+max_exchanges = 8           # replies to one sender per window before they are benched
+window = 600.0
+bench = 1800.0              # doubles for each repeat offence, up to a day
+emergency_quiet = 1800.0    # silence on a channel after someone mentions an emergency
+
+# ---- Channel allowlist: the bot ignores every channel not listed here. ----
+# Optional per channel: enabled, probability, profanity, personality, cooldown, max_exchanges
+
+[channels.Public]
+probability = 0.05
+profanity = 1
+
+[channels."#unhinged-test"]     # add this channel to the radio from the panel
+probability = 1.0
+profanity = 3
+cooldown = 5.0
+max_exchanges = 30
+
+[ai]
+enabled = false             # true sends message text to Anthropic; needs `pip install .[ai]` + API key
+model = "claude-opus-5-6"   # "claude-haiku-5-5" costs far less
+chance = 0.5                # share of replies written by the API; the rest stay local
+daily_limit = 200           # API calls per day
+
+[panel]
+enabled = true
+host = "127.0.0.1"          # keep it here and use an SSH tunnel; it is plain HTTP
+port = 8737
+
+[log]
+level = "INFO"

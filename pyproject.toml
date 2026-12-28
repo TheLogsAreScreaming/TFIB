@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "unhinged-meshcore"
+version = "1.0.0"
+description = "UNHINGED.EXE - an autonomous chaos bot for MeshCore companion radios"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = ["meshcore>=2.3.25,<3", "pyserial>=3.5"]
+
+[project.optional-dependencies]
+ai = ["anthropic>=2,<3"]
+dev = ["pytest>=8", "pytest-asyncio>=0.24"]
+
+[project.scripts]
+unhinged = "unhinged.cli:main"
+
+[tool.setuptools]
+packages = ["unhinged"]
+
+[tool.setuptools.package-data]
+unhinged = ["panel.html", "config.example.toml"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]

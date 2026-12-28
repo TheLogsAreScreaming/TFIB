@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UNHINGED.EXE</title>
+<style>
+:root{--bg:#f4f1ea;--card:#fffdf8;--ink:#23201b;--dim:#6b6459;--line:#dcd5c8;--hot:#c2410c;--on-hot:#fff;--ok:#2f6f3e;--mine:#fbe6d6}
+@media (prefers-color-scheme:dark){:root{--bg:#1a1815;--card:#24211d;--ink:#ece6da;--dim:#a39b8c;--line:#3b362f;--hot:#f0763a;--on-hot:#1a1815;--ok:#7cc48b;--mine:#40291c}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);background:var(--card)}
+h1{font:700 18px/1.2 ui-monospace,Menlo,Consolas,monospace;margin:0}
+h2{font-size:15px;margin:0 0 10px}
+#link{color:var(--dim);flex:1 1 180px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:16px;padding:16px;max-width:1280px;margin:auto}
+section,details{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:16px}
+details>summary{cursor:pointer;font-weight:600}
+details[open]>summary{margin-bottom:12px}
+#feed{height:min(62vh,640px);overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding-right:4px}
+.msg{padding:7px 10px;border:1px solid var(--line);border-radius:8px;max-width:88%;overflow-wrap:anywhere}
+.msg.out{align-self:flex-end;background:var(--mine)}
+.meta{font-size:12px;color:var(--dim)}
+button,input,select{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:7px 10px;min-height:38px}
+button{cursor:pointer}
+button:hover{border-color:var(--dim)}
+button.hot{background:var(--hot);border-color:var(--hot);color:var(--on-hot);font-weight:600}
+:focus-visible{outline:2px solid var(--hot);outline-offset:2px}
+input,select{width:100%;min-width:0}
+input[type=range]{padding:0;border:0;background:none;accent-color:var(--hot)}
+label{display:block;font-size:13px;color:var(--dim)}
+label>input,label>select{margin-top:3px;color:var(--ink);font-size:15px}
+.row{display:flex;gap:8px;align-items:end;margin-bottom:10px}
+.row>label{flex:1;min-width:0}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.list>div{border-top:1px solid var(--line);padding:10px 0}
+.list>div:first-child{border-top:0;padding-top:0}
+.name{font-weight:600;overflow-wrap:anywhere}
+dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0;font-variant-numeric:tabular-nums}
+dt{color:var(--dim)}dd{margin:0;text-align:right;overflow-wrap:anywhere}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;max-width:90vw}
+#toast:empty{display:none}
+#sample{min-height:44px;margin:10px 0 0}
+@media (max-width:860px){main{grid-template-columns:minmax(0,1fr);padding:10px}#feed{height:50vh}#send .row{flex-wrap:wrap}#send .row>label:first-child{flex:1 0 100%}header button{padding:7px 8px;font-size:14px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>UNHINGED.EXE</h1>
+  <span id="link" role="status">Connecting...</span>
+  <div class="btns">
+    <button id="live"></button>
+    <button id="mute"></button>
+    <button id="kill" class="hot">Emergency stop</button>
+  </div>
+</header>
+<main>
+  <div>
+    <section>
+      <h2>Messages</h2>
+      <div id="feed" tabindex="0" aria-label="Messages"></div>
+      <form id="send" style="margin-top:12px">
+        <div class="row">
+          <label>To<select id="to"></select></label>
+          <label style="flex:3">Message (<span id="left">0</span>)<input id="text" autocomplete="off"></label>
+          <button class="hot">Send</button>
+        </div>
+      </form>
+    </section>
+  </div>
+  <div>
+    <section>
+      <h2>Bot</h2>
+      <label>Personality<select id="personality"></select></label>
+      <label style="margin-top:10px">Profanity
+        <select id="profanity"><option value="0">Clean</option><option value="1">Mild</option><option value="2">Spicy</option><option value="3">Unhinged</option></select></label>
+      <form id="try" class="row" style="margin:14px 0 0">
+        <label>Try a message (never transmitted)<input id="trytext" placeholder="can anyone hear me?"></label>
+        <button>Try</button>
+      </form>
+      <p id="sample"></p>
+    </section>
+    <section><h2>Channels</h2><div id="channels" class="list"></div>
+      <form id="addch" style="margin-top:12px">
+        <div class="row"><label>Add to radio<input id="chname" placeholder="#unhinged-test"></label><button>Add</button></div>
+        <label>Key, for private channels only<input id="chkey" autocomplete="off" placeholder="32 hex digits"></label>
+      </form>
+    </section>
+    <section><h2>Airtime and status</h2><dl id="status"></dl></section>
+    <details><summary>Contacts</summary><div id="contacts" class="list"></div></details>
+    <details id="node"><summary>Radio settings</summary>
+      <form data-act="node_name" class="row"><label>Node name<input name="name"></label><button>Save</button></form>
+      <form data-act="tx_power" class="row"><label>TX power (dBm)<input name="dbm" type="number"></label><button>Save</button></form>
+      <form data-act="radio">
+        <div class="row"><label>Frequency (MHz)<input name="freq" type="number" step="any"></label><label>Bandwidth (kHz)<input name="bw" type="number" step="any"></label></div>
+        <div class="row"><label>SF<input name="sf" type="number"></label><label>CR<input name="cr" type="number"></label><button>Save</button></div>
+      </form>
+      <form data-act="coords" class="row"><label>Latitude<input name="lat" type="number" step="any"></label><label>Longitude<input name="lon" type="number" step="any"></label><button>Save</button></form>
+      <div class="btns">
+        <button data-do="advert">Advert nearby</button><button data-do="flood">Advert everywhere</button>
+        <button data-do="battery">Battery</button><button data-do="reboot">Reboot radio</button>
+      </div>
+    </details>
+  </div>
+</main>
+<div id="toast" role="alert"></div>
+<script>
+const $ = id => document.getElementById(id);
+if (location.hash.startsWith('#token=')) {
+  sessionStorage.token = location.hash.slice(7);
+  history.replaceState(null, '', '/');
+}
+let S = null, lastId = 0, toastTimer;
+
+function el(tag, props = {}, ...kids) {      // text only, never HTML: names and messages come from strangers
+  const e = Object.assign(document.createElement(tag), props);
+  e.append(...kids);
+  return e;
+}
+function toast(text) {
+  $('toast').textContent = text;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => $('toast').textContent = '', 5000);
+}
+async function call(path, body) {
+  const r = await fetch(path, {method: body ? 'POST' : 'GET', headers: {'X-Token': sessionStorage.token || ''},
+                               body: body && JSON.stringify(body)});
+  const data = await r.json();
+  if (!r.ok) throw Error(r.status === 401 ? 'Open the link printed by "unhinged panel-url".' : data.error);
+  return data.result === undefined ? data : data.result;
+}
+async function act(action, args = {}, done) {
+  try {
+    const result = await call('/api/action', {action, ...args});
+    if (done) toast(done);
+    await refresh();
+    return result ?? true;
+  } catch (e) { toast(e.message); }
+}
+const idle = e => !e.contains(document.activeElement);
+function fill(select, options, value) {
+  if (!idle(select)) return;
+  const sig = JSON.stringify(options);
+  if (select.dataset.sig !== sig) {
+    select.replaceChildren(...options.map(([v, t]) => el('option', {value: v, textContent: t})));
+    select.dataset.sig = sig;
+  }
+  if (value !== undefined) select.value = value;
+}
+function ago(ts) {
+  const m = (Date.now() / 1000 - ts) / 60;
+  return !ts ? 'never' : m < 1 ? 'just now' : m < 60 ? `${m | 0} min ago` : m < 1440 ? `${m / 60 | 0} h ago` : `${m / 1440 | 0} d ago`;
+}
+function draw() {
+  const a = S.airtime, n = S.node;
+  $('link').textContent = S.halted ? 'Emergency stop is active. Nothing is transmitted.'
+    : !S.connected ? 'Radio not connected' + (S.error ? ': ' + S.error : '')
+    : `${n.name} is ${S.muted ? 'muted' : S.live ? 'live on air' : 'in dry run, not transmitting'}`;
+  $('live').textContent = S.live ? 'Switch to dry run' : 'Go live';
+  $('mute').textContent = S.muted ? 'Unmute' : 'Mute';
+  $('kill').textContent = S.halted ? 'Resume' : 'Emergency stop';
+  fill($('personality'), S.personalities, S.personality);
+  if (idle($('profanity'))) $('profanity').value = S.profanity;
+
+  const chans = Object.entries(S.channels);
+  const to = $('to').value;
+  fill($('to'), [...chans.filter(c => c[1].on_radio).map(c => ['c' + c[0], c[0]]),
+                 ...S.contacts.filter(c => c.type === 1).map(c => ['k' + c.key, '@' + c.name])]);
+  if (to && idle($('to'))) $('to').value = to;
+
+  const feed = $('feed'), fresh = S.messages.filter(m => m.id > lastId);
+  const end = feed.scrollHeight - feed.scrollTop - feed.clientHeight < 60;
+  for (const m of fresh)
+    feed.append(el('div', {className: 'msg ' + m.dir, id: 'm' + m.id},
+      el('div', {className: 'meta'}), el('div', {textContent: m.text})));
+  for (const m of S.messages) {
+    const row = $('m' + m.id);
+    if (row) row.firstChild.textContent = [new Date(m.ts * 1000).toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'}), m.chat, m.sender, m.note].filter(Boolean).join(' · ');
+  }
+  while (feed.children.length > 400) feed.firstChild.remove();
+  if (fresh.length) { lastId = fresh.at(-1).id; if (end) feed.scrollTop = feed.scrollHeight; }
+  if (!feed.children.length) feed.textContent = 'Nothing heard yet.';
+  else if (feed.firstChild.nodeType === 3) feed.firstChild.remove();
+
+  if (idle($('channels'))) $('channels').replaceChildren(...chans.map(([name, c]) => el('div', {},
+    el('div', {className: 'name', textContent: name}),
+    el('div', {className: 'meta', textContent: !c.on_radio ? 'Not on the radio yet' : c.enabled ? 'Bot answers here' : 'Bot ignores this channel'}),
+    el('div', {className: 'row', style: 'margin:8px 0 0'},
+      el('label', {}, `Reply chance ${Math.round(c.probability * 100)}%`, Object.assign(el('input', {type: 'range', min: 0, max: 100, value: Math.round(c.probability * 100), disabled: !c.enabled}),
+        {onchange() { this.blur(); act('channel', {name, changes: {probability: this.value / 100}}); }})),
+      el('button', {textContent: c.enabled ? 'Turn off' : 'Turn on', onclick() { this.blur(); act('channel', {name, changes: {enabled: !c.enabled}}); }}),
+      c.on_radio ? el('button', {textContent: 'Remove', ariaLabel: `Remove ${name} from the radio`, onclick() { this.blur(); if (confirm(`Remove ${name} from the radio?`)) act('remove_channel', {name}); }}) : ''))));
+
+  const rows = [['Airtime this hour', `${a.used.toFixed(1)} of ${a.budget.toFixed(0)} s`], ['Sent this hour', a.sent],
+    ['Channel traffic', a.busy + '%'], ['Heard', S.counts.heard || 0], ['Duplicates dropped', S.counts.duplicates || 0],
+    ['Replies waiting', S.pending], ['Possible lines', S.lines.toLocaleString()], ['AI replies', S.ai ? 'on' : 'off'],
+    ['Reconnects', S.reconnects], ['Up', (S.uptime / 3600).toFixed(1) + ' h'], ['Board', S.device.model || '-'], ['Firmware', S.device.ver || '-'],
+    ['Noise floor', S.stats.noise_floor !== undefined ? S.stats.noise_floor + ' dBm' : '-'], ['Last signal', S.stats.last_rssi !== undefined ? `${S.stats.last_rssi} dBm, SNR ${S.stats.last_snr}` : '-']];
+  $('status').replaceChildren(...rows.flatMap(([k, v]) => [el('dt', {textContent: k}), el('dd', {textContent: v})]));
+
+  const kinds = {1: 'Person', 2: 'Repeater', 3: 'Room', 4: 'Sensor'};
+  if (idle($('contacts'))) $('contacts').replaceChildren(...(S.contacts.length ? S.contacts.map(c => el('div', {},
+    el('div', {className: 'name', textContent: c.name}),
+    el('div', {className: 'meta', textContent: `${kinds[c.type] || 'Node'}, ${c.hops < 0 ? 'flood' : c.hops + ' hops'}, ${ago(c.last)}`}),
+    el('div', {className: 'meta', textContent: c.key}),
+    el('div', {className: 'btns', style: 'margin-top:8px'},
+      el('button', {textContent: 'Reset path', onclick() { this.blur(); act('reset_path', {contact: c.key}, 'Path reset'); }}),
+      el('button', {textContent: 'Remove', onclick() { this.blur(); if (confirm(`Remove ${c.name}?`)) act('remove_contact', {contact: c.key}); }})))) : ['No contacts yet.']));
+
+  if (idle($('node'))) {
+    const v = {name: n.name, dbm: n.tx_power, freq: n.radio_freq, bw: n.radio_bw, sf: n.radio_sf, cr: n.radio_cr, lat: n.adv_lat, lon: n.adv_lon};
+    for (const i of $('node').querySelectorAll('input')) i.value = v[i.name] ?? '';
+  }
+  left();
+}
+function left() { if (S) $('left').textContent = `${new TextEncoder().encode($('text').value).length}/${$('to').value[0] === 'k' ? 160 : S.limit} bytes`; }
+async function refresh() {
+  try { S = await call('/api/state'); draw(); }
+  catch (e) { $('link').textContent = e instanceof TypeError ? 'The bot is not running.' : e.message; }
+}
+$('text').oninput = $('to').onchange = left;
+$('live').onclick = () => { if (S && (S.live || confirm('Start transmitting on the air?'))) act('set', {key: 'live', value: !S.live}); };
+$('mute').onclick = () => S && act('set', {key: 'muted', value: !S.muted});
+$('kill').onclick = () => { if (!S) return; S.halted ? act('resume') : confirm('Stop all transmissions and shut the bot down?') && act('kill', {}, 'Shut down.'); };
+$('personality').onchange = e => { e.target.blur(); act('set', {key: 'personality', value: e.target.value}); };
+$('profanity').onchange = e => { e.target.blur(); act('set', {key: 'profanity', value: +e.target.value}); };
+$('try').onsubmit = async e => { e.preventDefault(); const r = await act('sample', {text: $('trytext').value}); if (r) $('sample').textContent = r; };
+$('send').onsubmit = async e => {
+  e.preventDefault();
+  const to = $('to').value, text = $('text').value;
+  const r = await act('send', to[0] === 'k' ? {contact: to.slice(1), text} : {channel: to.slice(1), text});
+  if (r) { $('text').value = ''; left(); if (r === 'dry run') toast('Dry run: logged, not transmitted.'); }
+};
+$('addch').onsubmit = async e => { e.preventDefault(); if (await act('add_channel', {name: $('chname').value, secret: $('chkey').value.trim()}, 'Channel added')) e.target.reset(); };
+for (const f of document.querySelectorAll('[data-act]')) f.onsubmit = e => {
+  e.preventDefault();
+  if (f.dataset.act === 'radio' && !confirm('Wrong radio settings cut you off from your mesh. Save them?')) return;
+  act(f.dataset.act, Object.fromEntries([...f.querySelectorAll('input')].map(i => [i.name, i.type === 'number' ? parseFloat(i.value) : i.value])), 'Saved');
+  document.activeElement.blur();
+};
+const does = {advert: () => act('advert', {}, 'Advert sent'), flood: () => act('advert', {flood: true}, 'Advert sent'),
+  async battery() { const b = await act('battery'); if (b) toast(`${(b.level / 1000).toFixed(2)} V`); },
+  reboot() { if (confirm('Reboot the radio?')) act('reboot', {}, 'Rebooting'); }};
+for (const b of document.querySelectorAll('[data-do]')) b.onclick = () => { b.blur(); does[b.dataset.do](); };
+refresh();
+setInterval(() => document.hidden || refresh(), 2500);
+</script>
+</body>
+</html>

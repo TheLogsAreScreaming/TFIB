@@ -1,0 +1,36 @@
+[Unit]
+Description=UNHINGED.EXE MeshCore chaos bot
+Wants=network-online.target
+After=network-online.target time-sync.target
+StartLimitIntervalSec=0
+
+[Service]
+Type=notify
+User=unhinged
+Group=unhinged
+SupplementaryGroups=dialout
+Environment=UNHINGED_HOME=/var/lib/unhinged
+Environment=UNHINGED_CONFIG=/etc/unhinged/config.toml
+EnvironmentFile=-/etc/unhinged/env
+ExecStart=/opt/unhinged/venv/bin/unhinged run
+# A crash restarts it. A clean exit (emergency shutdown) stays down until reboot,
+# and even then it only listens until someone runs `unhinged resume`.
+Restart=on-failure
+RestartSec=10
+WatchdogSec=180
+StateDirectory=unhinged
+StateDirectoryMode=0750
+MemoryMax=300M
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+RestrictSUIDSGID=yes
+LockPersonality=yes
+
+[Install]
+WantedBy=multi-user.target
