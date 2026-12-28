@@ -1,16 +1,22 @@
-"""Command line: init, run, simulate, chat, say, ports, doctor, panel-url, resume."""
+"""Command line: see `unhinged --help`."""
 
 from __future__ import annotations
 
 import argparse
 import asyncio
 import contextlib
+import fcntl
+import json
 import logging
 import os
 import random
 import signal
 import socket
+import subprocess
 import sys
+import time
+import urllib.request
+import webbrowser
 from importlib.resources import files
 from pathlib import Path
 
@@ -149,6 +155,42 @@ async def demo(port):
         node.close()
 
 
+def ask_panel(cfg, store, action=None):
+    """Talk to a running bot through its panel. Returns None if there is none."""
+    path, body = ("/api/action", json.dumps({"action": action}).encode()) if action else ("/api/state", None)
+    request = urllib.request.Request(f"http://{cfg.panel.host}:{cfg.panel.port}{path}", data=body,
+                                     headers={"X-Token": panel_token(store)})
+    try:
+        with urllib.request.urlopen(request, timeout=5) as answer:
+            return json.load(answer)
+    except (OSError, ValueError):
+        return None
+
+
+def panel_url(cfg, store) -> str:
+    return f"http://{cfg.panel.host}:{cfg.panel.port}/#token={panel_token(store)}"
+
+
+def open_app(cfg, store, home: Path, path: Path) -> int:
+    """Start the bot in the background if needed, then show its panel."""
+    if not cfg.panel.enabled:
+        print("the panel is switched off in the config", file=sys.stderr)
+        return 1
+    if not ask_panel(cfg, store):
+        with open(home / "unhinged.log", "ab") as out:
+            subprocess.Popen([sys.executable, "-m", "unhinged", "-c", str(path), "run"], cwd=home,
+                             stdin=subprocess.DEVNULL, stdout=out, stderr=out, start_new_session=True)
+        for _ in range(60):
+            time.sleep(0.25)
+            if ask_panel(cfg, store):
+                break
+        else:
+            print(f"the bot did not start, see {home / 'unhinged.log'}", file=sys.stderr)
+            return 1
+    webbrowser.open(panel_url(cfg, store))
+    return 0
+
+
 async def doctor(cfg):
     """Check the radio without transmitting anything."""
     radio = Radio(cfg.radio, lambda msg: None)
@@ -194,7 +236,9 @@ def main(argv=None) -> int:
     p = sub.add_parser("demo", help="try the bot and its panel on a fake radio")
     p.add_argument("--port", type=int, default=8737)
     sub.add_parser("ports", help="list USB radios")
-    sub.add_parser("doctor", help="check the radio without transmitting (stop the service first)")
+    sub.add_parser("doctor", help="check the radio without transmitting (stop the bot first)")
+    sub.add_parser("open", help="start the bot in the background and open its panel")
+    sub.add_parser("stop", help="quit the bot running in the background")
     sub.add_parser("panel-url", help="print the private link to the control panel")
     sub.add_parser("resume", help="clear an emergency shutdown")
     sub.add_parser("reset-overrides", help="forget changes made from the panel or by DM")
@@ -253,7 +297,12 @@ def main(argv=None) -> int:
     store = Store(home / "state.db")
     try:
         if args.command == "panel-url":
-            print(f"http://{cfg.panel.host}:{cfg.panel.port}/#token={panel_token(store)}")
+            print(panel_url(cfg, store))
+        elif args.command == "open":
+            return open_app(cfg, store, home, path)
+        elif args.command == "stop":
+            stopped = ask_panel(cfg, store, "quit")
+            print("stopped" if stopped else "the bot is not running")
         elif args.command == "resume":
             store.set("halted", False)
             print("cleared. If the service is stopped, start it: sudo systemctl start unhinged")
@@ -261,7 +310,13 @@ def main(argv=None) -> int:
             config.Settings(cfg, store).reset()
             print("back to the config file")
         else:
-            asyncio.run(run_bot(cfg, store))
+            with open(home / "run.lock", "w") as lock:
+                try:
+                    fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                except BlockingIOError:
+                    print("the bot is already running", file=sys.stderr)
+                    return 1
+                asyncio.run(run_bot(cfg, store))
     finally:
         store.close()
     return 0

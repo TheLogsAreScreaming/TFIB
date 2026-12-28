@@ -95,3 +95,16 @@ def test_port_choice(monkeypatch):
     ports()
     with pytest.raises(RadioError, match="no USB radio"):
         pick_port("auto")
+
+
+async def test_waits_for_a_port_another_program_is_using():
+    node, cfg = FakeNode(), make_config()
+    cfg.radio.port = node.open_pty()
+    other = await asyncio.create_subprocess_exec("sleep", "60", stdin=os.open(cfg.radio.port, os.O_RDWR | os.O_NOCTTY))
+    bot, task = await running(cfg)
+    await until(lambda: "another program" in bot.radio.error, 10)
+    assert not bot.radio.connected
+    other.kill()
+    await other.wait()
+    await until(lambda: bot.radio.connected, 20)
+    await stop(bot, task, node)

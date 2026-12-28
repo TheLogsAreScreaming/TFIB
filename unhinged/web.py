@@ -120,6 +120,8 @@ class Panel:
         elif action == "kill":
             bot.halt()
             bot._spawn(self._stop_soon())
+        elif action == "quit":
+            bot._spawn(self._stop_soon())
         elif action == "resume":
             bot.store.set("halted", False)
 

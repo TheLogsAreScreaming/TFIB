@@ -86,7 +86,8 @@ dt{color:var(--dim)}dd{margin:0;text-align:right;overflow-wrap:anywhere}
         <label>Key, for private channels only<input id="chkey" autocomplete="off" placeholder="32 hex digits"></label>
       </form>
     </section>
-    <section><h2>Airtime and status</h2><dl id="status"></dl></section>
+    <section><h2>Airtime and status</h2><dl id="status"></dl>
+      <button id="quit" style="margin-top:12px">Quit bot</button></section>
     <details><summary>Contacts</summary><div id="contacts" class="list"></div></details>
     <details id="node"><summary>Radio settings</summary>
       <form data-act="node_name" class="row"><label>Node name<input name="name"></label><button>Save</button></form>
@@ -222,6 +223,7 @@ $('text').oninput = $('to').onchange = left;
 $('live').onclick = () => { if (S && (S.live || confirm('Start transmitting on the air?'))) act('set', {key: 'live', value: !S.live}); };
 $('mute').onclick = () => S && act('set', {key: 'muted', value: !S.muted});
 $('kill').onclick = () => { if (!S) return; S.halted ? act('resume') : confirm('Stop all transmissions and shut the bot down?') && act('kill', {}, 'Shut down.'); };
+$('quit').onclick = () => confirm('Quit the bot? This frees the radio for other programs.') && act('quit', {}, 'The bot has quit.');
 $('personality').onchange = e => { e.target.blur(); act('set', {key: 'personality', value: e.target.value}); };
 $('profanity').onchange = e => { e.target.blur(); act('set', {key: 'profanity', value: +e.target.value}); };
 $('try').onsubmit = async e => { e.preventDefault(); const r = await act('sample', {text: $('trytext').value}); if (r) $('sample').textContent = r; };

@@ -44,6 +44,18 @@ Going live, step by step:
 
 To update, run `install.sh` again. `sudo ./install.sh --uninstall` removes the program and keeps your config and data.
 
+## Install on a Mac
+
+```bash
+./install-mac.sh               # add --ai for the optional AI package
+```
+
+This puts **UNHINGED** in your personal Applications folder (`~/Applications`). Opening it starts the bot in the background and shows the
+panel; **Quit bot** in the panel stops it and frees the radio. It does not start by itself at login, and it only works
+while the Mac is awake. Config and log are in `~/.local/share/unhinged`. `./install-mac.sh --uninstall` removes it.
+
+If another program is using the radio, the bot waits and connects when it is free.
+
 ## Settings
 
 Everything is explained in [config.example.toml](unhinged/config.example.toml). On a Pi the live copy is

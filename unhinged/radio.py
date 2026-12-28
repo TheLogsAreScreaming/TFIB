@@ -3,8 +3,12 @@
 from __future__ import annotations
 
 import asyncio
+import fcntl
 import logging
+import os
 import random
+import subprocess
+import termios
 import time
 from dataclasses import dataclass
 
@@ -52,6 +56,17 @@ def pick_port(wanted: str) -> str:
     if not found:
         raise RadioError("no USB radio found (set radio.port if yours is not detected)")
     raise RadioError("several USB devices found, set radio.port to one of: " + ", ".join(p.device for p in found))
+
+
+def port_users(port: str) -> list[int]:
+    """Other programs holding this port. Two readers would steal each other's bytes."""
+    names = {port, port.replace("/dev/cu.", "/dev/tty.")}     # macOS gives each port two names
+    try:
+        out = subprocess.run(["lsof", "-t", *(n for n in names if os.path.exists(n))],
+                             capture_output=True, text=True, timeout=10).stdout
+    except (OSError, subprocess.TimeoutExpired):
+        return []       # no lsof: carry on without the check
+    return [int(pid) for pid in out.split() if int(pid) != os.getpid()]
 
 
 class Radio:
@@ -136,7 +151,10 @@ class Radio:
             self.mc = await asyncio.wait_for(MeshCore.create_tcp(self.cfg.host, self.cfg.tcp_port), 30)
         else:
             where = pick_port(self.cfg.port)
+            if os.path.exists(where) and (pids := await asyncio.to_thread(port_users, where)):
+                raise RadioError(f"another program is using {where} (process {pids[0]}), waiting for it to finish")
             self.mc = await asyncio.wait_for(MeshCore.create_serial(where, self.cfg.baud), 60)
+            self._claim()
         if self.mc is None:
             raise RadioError(f"no answer on {where} - is it running USB companion firmware?")
 
@@ -166,6 +184,13 @@ class Radio:
             for task in tasks:
                 task.cancel()
             await asyncio.gather(*tasks, return_exceptions=True)
+
+    def _claim(self):
+        """Ask the system to refuse other programs that try to open our port."""
+        try:
+            fcntl.ioctl(self.mc.connection_manager.connection.transport.serial.fileno(), termios.TIOCEXCL)
+        except (AttributeError, OSError) as exc:
+            log.debug("could not claim the port: %s", exc)
 
     async def _pump(self):
         while True:
