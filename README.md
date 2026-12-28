@@ -58,6 +58,11 @@ radio. It does not start by itself at login, and it only works while the Mac is 
 
 If another program is using the radio, the bot waits and connects when it is free.
 
+## Posting with the bot's help
+
+Under the message box in the panel, pick a kind of line and press **Generate**. It fills the box; reroll it, edit it, then
+press **Send**. Generating never transmits anything.
+
 ## Settings
 
 Everything is explained in [config.example.toml](unhinged/config.example.toml). On a Pi the live copy is

@@ -128,7 +128,7 @@ class FakeNode:
 
     def _contact(self, name: str) -> bytes:
         return (b"\x03" + self.contacts[name] + bytes([1, 0, 255]) + bytes(64)
-                + name.encode()[:31].ljust(32, b"\0") + struct.pack("<IiiI", int(time.time()), 0, 0, 1))
+                + name.encode()[:31].ljust(32, b"\0") + struct.pack("<IiiI", int(time.time()), 0, 0, int(time.time())))
 
     def _handle(self, f: bytes):
         ok, bad = b"\x00", b"\x01"

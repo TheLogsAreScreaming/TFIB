@@ -3,6 +3,7 @@ import json
 
 from conftest import TEST, make_config, until
 
+from unhinged.brain import POST_KINDS
 from unhinged.web import Panel
 
 
@@ -60,6 +61,12 @@ async def test_panel(rig):
         assert (await act("channel", name=TEST, changes={"probability": 7}))[0] == 400
         assert (await act("set", key="halted", value=False))[0] == 400
         assert (await act("nonsense"))[0] == 400
+
+        sent = len(node.sent)
+        drafts = {(await act("draft", kind=kind, channel=TEST))[1]["result"] for kind in POST_KINDS}
+        assert len(drafts) == len(POST_KINDS) and all(len(d.encode()) <= bot.limit(TEST) for d in drafts)
+        assert (await act("draft", kind="nonsense"))[0] == 400
+        assert len(node.sent) == sent       # writing is not sending
 
         await act("set", key="live", value=False)
         sent = len(node.sent)

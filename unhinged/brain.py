@@ -37,6 +37,11 @@ SLOTS = {k: _clean(v) for k, v in content.SLOTS.items()}
 CATEGORIES = {k: _lines(v) for k, v in content.CATEGORIES.items()}
 CONTEXT = [(re.compile(p, re.I), _lines(t)) for p, t in content.CONTEXT]
 ECHO = _lines(content.ECHO)
+# Posts start a conversation, so skip lines that only make sense as an answer to somebody.
+SOLO = ("radio", "wisdom", "conspiracy", "invention", "motivation", "lesson", "dark", "fact")
+_ANSWER = re.compile(r"^your\b|^that (idea|message)|your (logic|message|packet)|except apparently that|you typed that", re.I)
+POSTS = {k: [item for item in CATEGORIES[k] if not _ANSWER.search(item[1])] for k in SOLO}
+POST_KINDS = ("surprise", *SOLO, "roast", "drama")
 LINES = {k: _lines(v["lines"]) for k, v in content.PERSONAS.items()}
 
 
@@ -107,12 +112,12 @@ class Brain:
         return CATEGORIES[self.rng.choices(list(mix), list(mix.values()))[0]], None
 
     def reply(self, text: str = "", persona: str = "random", profanity: int = 1, limit: int = 144,
-              category: str | None = None, roast_ok: bool = True) -> str:
+              category: str | None = None, roast_ok: bool = True, lines: list | None = None) -> str:
         persona = self.pick_persona(persona)
         fallback = None
         for _ in range(80):
-            lines, word = self._pool(text, persona, category, roast_ok)
-            usable = [t for level, t in lines if level <= profanity]
+            pool, word = (lines, None) if lines else self._pool(text, persona, category, roast_ok)
+            usable = [t for level, t in pool if level <= profanity]
             fresh = [t for t in usable if t not in self.recent]
             template = self.rng.choice(fresh or usable)
             out = self.fill(template, profanity, word)
@@ -124,6 +129,13 @@ class Brain:
                 self.remember(out)
                 return out
         return fallback or "No."
+
+    def post(self, kind: str = "surprise", persona: str = "random", profanity: int = 1, limit: int = 144) -> str:
+        """A line that stands on its own, for the operator to post."""
+        if kind == "surprise":
+            mix = content.PERSONAS[self.pick_persona(persona)]["mix"]
+            kind = self.rng.choices(SOLO, [mix.get(k, 0) + 0.5 for k in SOLO])[0]
+        return self.reply("", persona, profanity, limit, lines=POSTS.get(kind) or CATEGORIES[kind])
 
     def remember(self, text: str):
         self.spoken.append(text)

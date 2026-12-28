@@ -11,6 +11,7 @@ import secrets
 from importlib.resources import files
 
 from .bot import Bot, Denied
+from .brain import POST_KINDS
 from .config import PERSONALITIES, ConfigError
 from .radio import RadioError
 
@@ -117,6 +118,13 @@ class Panel:
             if persona not in PERSONALITIES or not isinstance(d.get("text", ""), str):
                 raise ConfigError("bad sample request")
             return bot.brain.reply(d.get("text", "")[:200], persona, settings.profanity, bot.limit("sample"))
+        elif action == "draft":     # writes a post for the operator; sends nothing
+            kind, channel = d.get("kind", "surprise"), d.get("channel")
+            if kind not in POST_KINDS or not isinstance(channel, (str, type(None))):
+                raise ConfigError("bad draft request")
+            rules = settings.channel(channel) if channel else None      # None too if the bot is off there
+            rules = rules or settings
+            return bot.brain.post(kind, rules.personality, rules.profanity, bot.limit(channel))
         elif action == "kill":
             bot.halt()
             bot._spawn(self._stop_soon())
